@@ -39,6 +39,7 @@
     productBrand: document.getElementById("product-brand"),
     productSize: document.getElementById("product-size"),
     productPrice: document.getElementById("product-price"),
+    productNotes: document.getElementById("product-notes"),
     formError: document.getElementById("form-error"),
 
     deleteModal: document.getElementById("delete-modal"),
@@ -134,7 +135,8 @@
       <li class="product-card">
         <div class="product-card__info">
           <p class="product-card__name">${escapeHTML(p.name)}</p>
-          <p class="product-card__meta">${escapeHTML(metaParts.join(" · "))}</p>
+          ${metaParts.length ? `<p class="product-card__meta">${escapeHTML(metaParts.join(" · "))}</p>` : ""}
+          ${p.notes ? `<p class="product-card__notes">${escapeHTML(p.notes)}</p>` : ""}
         </div>
         <div class="product-card__right">
           <span class="price-tag">${formatPrice(p.price)}</span>
@@ -214,6 +216,7 @@
     el.productModalTitle.textContent = "Add product";
     el.productForm.reset();
     el.productId.value = "";
+    el.productNotes.value = "";
     el.formError.classList.add("is-hidden");
     openModal(el.productModal);
     setTimeout(() => el.productName.focus(), 50);
@@ -226,8 +229,9 @@
     el.productId.value = product.id;
     el.productName.value = product.name;
     el.productBrand.value = product.brand || "";
-    el.productSize.value = product.size;
+    el.productSize.value = product.size || "";
     el.productPrice.value = product.price;
+    el.productNotes.value = product.notes || "";
     el.formError.classList.add("is-hidden");
     openModal(el.productModal);
     setTimeout(() => el.productName.focus(), 50);
@@ -241,11 +245,12 @@
       name: el.productName.value,
       brand: el.productBrand.value,
       size: el.productSize.value,
-      price: el.productPrice.value
+      price: el.productPrice.value,
+      notes: el.productNotes.value
     };
 
-    if (!data.name.trim() || !data.size.trim() || data.price === "" || Number(data.price) < 0) {
-      el.formError.textContent = "Please fill in the product name, size, and a valid price.";
+    if (!data.name.trim() || data.price === "" || Number(data.price) < 0) {
+      el.formError.textContent = "Please fill in the product name and a valid price.";
       el.formError.classList.remove("is-hidden");
       return;
     }

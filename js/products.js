@@ -33,15 +33,17 @@ function watchProducts(callback, onError) {
 
 /**
  * Adds a new product. `product` should be:
- * { name, brand, size, price }
+ * { name, brand, size, price, notes }
+ * `brand`, `size`, and `notes` are all optional.
  */
 async function addProduct(product) {
   const now = firebase.firestore.FieldValue.serverTimestamp();
   await productsCollection.add({
     name: product.name.trim(),
     brand: product.brand ? product.brand.trim() : "",
-    size: product.size.trim(),
+    size: product.size ? product.size.trim() : "",
     price: Number(product.price),
+    notes: product.notes ? product.notes.trim() : "",
     createdAt: now,
     updatedAt: now
   });
@@ -54,8 +56,9 @@ async function updateProduct(productId, updates) {
   await productsCollection.doc(productId).update({
     name: updates.name.trim(),
     brand: updates.brand ? updates.brand.trim() : "",
-    size: updates.size.trim(),
+    size: updates.size ? updates.size.trim() : "",
     price: Number(updates.price),
+    notes: updates.notes ? updates.notes.trim() : "",
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   });
 }
@@ -77,7 +80,8 @@ function searchProducts(products, query) {
     return (
       p.name.toLowerCase().includes(q) ||
       (p.brand || "").toLowerCase().includes(q) ||
-      p.size.toLowerCase().includes(q)
+      (p.size || "").toLowerCase().includes(q) ||
+      (p.notes || "").toLowerCase().includes(q)
     );
   });
 }
@@ -127,6 +131,7 @@ async function migrateLocalStorageProducts() {
       brand: (p.brand || "").trim(),
       size: (p.size || "").trim(),
       price: Number(p.price) || 0,
+      notes: (p.notes || "").trim(),
       createdAt: now,
       updatedAt: now
     });
